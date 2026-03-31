@@ -255,3 +255,121 @@ console.log(devTecno("TypeScript"));
 //Retornar true si el desarrollador es senior o lead.
  const dev = (nivel:string):boolean => nivel === "senior" || nivel === "lead" ? true : false;
     console.log(dev(dev1.nivel));
+
+//3.2
+//Retornar título en mayúsculas si el bug es crítico, si no normal.
+const tituloBug = (prioridad:string, titulo:string):string => prioridad === "critica" ? titulo.toUpperCase() : titulo;
+console.log(tituloBug(bug3.prioridad, bug3.titulo));
+
+//3.3
+//Retornar true si el PR está aprobado y tiene revisores.
+const PRar = (estado:string, revisores:string):boolean => estado === "aprobado" && revisores.length > 0 ? true : false;
+console.log(PRar(pr2.estado, pr2.revisores.toString()));
+
+//3.4
+//Retornar el nombre de un desarrollador por id o un mensaje si no existe.
+const devNombre = (id:number):string => {
+    const dev = equipo.find(d => d.id === id);
+    return dev ? dev.nombre : "Desarrollador no encontrado";
+};
+console.log(devNombre(1));
+
+//Bloque 4 — Construcción y cálculo
+//Libre (justificar elección)
+//4.1
+//Construir un ResumenDev con:
+//Datos básicos
+//Cantidad de bugs asignados
+//Bugs resueltos
+//PRs abiertos
+//Disponibilidad
+const resumenDev = (cantidadBug:number, bugsResueltos:number, prsAbiertos:number, disponible:boolean):ResumenDev => {
+return {
+    bugsAsignados: cantidadBug,
+    bugsResueltos: bugsResueltos,
+    prsAbiertos: prsAbiertos,
+    disponible: disponible}
+};
+console.log(resumenDev(bugAsigDev(1).length, bugAsigDev(1).filter(bug => bug.estado === "resuelto").length, proyecto.pullRequests.filter(pr => pr.idAutor === 1 && pr.estado === "abierto").length, dev1.disponible));
+
+//4.2
+//Contar bugs por estado:
+//abiertos
+//enRevision
+//resueltos
+//cerrados
+const bugEstad = function(estado:string):Bug[] {
+  return proyecto.bugs.filter(bug => bug.estado === estado);
+}
+console.log(bugEstad("resuelto").length)
+
+//4.3
+//Obtener todas las tecnologías del equipo sin repetir.
+const tecnologiasUnicas = function():string[] {
+    const todasTecnologias = equipo.flatMap(dev => dev.stack);
+    return [...new Set(todasTecnologias)];
+}
+console.log(tecnologiasUnicas());
+
+//4.4
+//Imprimir un reporte del proyecto en consola con:
+//Información general
+//Lista de bugs
+//Lista de pull requests
+const reporteProyecto =function(nombre:string, repositorio:string, stack:string[], bugs:Bug[], pullRequests:PullRequest[]
+):void{
+  console.log("=== INFORMACIÓN GENERAL ===");
+  console.log("Nombre:", nombre);
+  console.log("Repositorio:", repositorio);
+  console.log("Stack:", stack);
+
+  console.log("\n=== BUGS ===");
+  bugs.forEach(bug => {
+    console.log(bug);
+  });
+  console.log("\n=== PULL REQUESTS ===");
+  pullRequests.forEach(pr => {
+    console.log(pr);
+  });
+};
+reporteProyecto(proyecto.nombre, proyecto.repositorio, proyecto.stack, proyecto.bugs, proyecto.pullRequests);
+
+// Debe reutilizar funciones ya creadas.
+// Bloque 5 — Auditoría
+// 5.1
+// Generar alertas sobre bugs:
+// Bugs críticos abiertos en producción
+// Bugs no reproducibles abiertos
+// Desarrolladores con muchos bugs abiertos
+// Bugs en revisión con dev no disponible
+
+const alertas =function(mensaje:string):void {
+  const bugsCriticos = proyecto.bugs.filter(bug => bug.prioridad === "crítica" && bug.estado === "abierto");
+  console.log(mensaje, bugsCriticos.length);
+  const bugsNoReproducibles = proyecto.bugs.filter(bug => !bug.reproducible && bug.estado === "abierto");
+  console.log("Bugs no reproducibles abiertos: ", bugsNoReproducibles.length);
+  const devsConMuchosBugs = equipo.filter(dev => proyecto.bugs.filter(bug => bug.idAsignado === dev.id && bug.estado === "abierto").length > 2);
+  console.log("Desarrolladores con muchos bugs abiertos: ", devsConMuchosBugs.map(dev => dev.nombre));
+  const bugsEnRevisionDevNoDisponible = proyecto.bugs.filter(bug => bug.estado === "en revisión" && !equipo.find(dev => dev.id === bug.idAsignado)?.disponible);
+  console.log("Bugs en revisión con dev no disponible: ", bugsEnRevisionDevNoDisponible.length);
+}
+console.log(alertas("Bugs críticos abiertos en producción: "));
+
+// 5.2
+// Generar alertas sobre pull requests:
+// PRs abiertos sin revisores
+// PRs aprobados muy grandes
+// PRs cuyo autor no está disponible
+console.log("======================")
+console.log("Alertas sobre pull requests:")
+const alertaPR= function(mensaje:string):void{
+  const PRsCriticos= proyecto.pullRequests.filter(pr => pr.estado === "abierto" && pr.revisores.length === 0);
+  console.log(mensaje, PRsCriticos)
+  const PRsAprovados=proyecto.pullRequests.filter(pr => pr.estado === "aprobado" && pr.lineasAgregadas > 100)
+  console.log("PRs aprobados muy grandes: ", PRsAprovados)
+  const autorNoDisponible= proyecto.pullRequests.filter(pr => !equipo.find(dev => dev.id === pr.idAutor)?.disponible);
+  console.log("PRs cuyo autor no está disponible: ", autorNoDisponible)
+  //  const bugsCriticos = proyecto.bugs.filter(bug => bug.prioridad === "crítica" && bug.estado === "abierto");
+  // console.log(mensaje, bugsCriticos.length);
+}
+console.log(alertaPR("PullRrquests críticos abiertos sin revisores: "));
